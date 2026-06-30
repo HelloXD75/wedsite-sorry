@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Alondra</title>
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        background: #ffb6c1;
+    }
+
+    .page {
+        height: 100vh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        position: absolute;
+        top: 0;
+        left: 0;
+
+        opacity: 0;
+        transform: scale(1.1);
+        pointer-events: none;
+        transition: all 0.5s ease;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .active {
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: all;
+    }
+
+    h1 {
+        color: #b30059;
+        font-size: clamp(28px, 5vw, 40px);
+    }
+
+    p {
+        max-width: 600px;
+        font-size: clamp(16px, 3.5vw, 20px);
+        color: #333;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 12px 25px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #ff4d88;
+        color: white;
+    }
+
+    button:hover {
+        background: #e6005c;
+    }
+
+    #page4 {
+        justify-content: flex-start;
+        overflow-y: auto;
+        padding-top: 40px;
+    }
+
+    #output {
+        width: 90%;
+        max-width: 700px;
+        font-size: 18px;
+        text-align: left;
+        white-space: pre-wrap;
+    }
+
+    .emoji {
+        position: absolute;
+        top: -50px;
+        font-size: 24px;
+        animation: fall linear infinite;
+        opacity: 0.7;
+    }
+
+    @keyframes fall {
+        from { transform: translateY(-10vh); }
+        to { transform: translateY(110vh); }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page active">
+    <h1>Alondra, this is for you</h1>
+    <button onclick="goTo(2)">Next</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+    <h1>I'm sorry</h1>
+    <p>I'm sorry for taking the joke too far. I love you.</p>
+    <button id="next2" onclick="goTo(3)" style="display:none;">Next</button>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="page">
+    <p>I'll start writing sorry 47 times...</p>
+    <button onclick="goTo(4)">Continue</button>
+</div>
+
+<!-- PAGE 4 -->
+<div id="page4" class="page">
+    <div id="output"></div>
+</div>
+
+<script>
+
+let emojisStarted = false;
+
+function goTo(page) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById("page" + page).classList.add("active");
+
+    if (page === 2 && !emojisStarted) {
+        startEmojis();
+        emojisStarted = true;
+
+        setTimeout(() => {
+            document.getElementById("next2").style.display = "inline-block";
+        }, 2000);
+    }
+
+    if (page === 4) {
+        startTyping();
+    }
+}
+
+/* ===== EMOJIS ===== */
+const emojis = ["😢", "😭", "💔"];
+
+function createEmoji() {
+    const e = document.createElement("div");
+    e.classList.add("emoji");
+    e.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+
+    e.style.left = Math.random() * 100 + "vw";
+    e.style.animationDuration = (2 + Math.random() * 3) + "s";
+    e.style.fontSize = (20 + Math.random() * 20) + "px";
+
+    document.body.appendChild(e);
+
+    setTimeout(() => e.remove(), 5000);
+}
+
+function startEmojis() {
+    setInterval(createEmoji, 200);
+}
+
+/* ===== CLEAN TYPING (NO TYPOS) ===== */
+
+const messages = [
+    "i'm sorry baby 💔",
+    "i'm sorry for taking the joke too far 😢",
+    "i'm sorry 😭"
+];
+
+const output = document.getElementById("output");
+
+function sleep(ms) {
+    return new Promise(r => setTimeout(r, ms));
+}
+
+async function typeText(text) {
+    for (let i = 0; i < text.length; i++) {
+        output.innerHTML += text[i];
+        await sleep(50 + Math.random() * 40);
+    }
+}
+
+async function typeLine(line) {
+    let words = line.split(" ");
+
+    for (let w of words) {
+        await typeText(w);
+        output.innerHTML += " ";
+    }
+
+    output.innerHTML += "\n";
+}
+
+async function startTyping() {
+    output.innerHTML = "";
+
+    for (let i = 0; i < 47; i++) {
+        let msg = messages[Math.floor(Math.random() * messages.length)];
+        await typeLine(msg);
+    }
+
+    await typeLine("i love you ❤️");
+}
+
+</script>
+
+</body>
+</html>
